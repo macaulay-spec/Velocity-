@@ -35,8 +35,8 @@ object NetworkModule {
     @Provides
     @ApiHost
     fun provideApiHost(): String = requireNotNull(
-        BuildConfig.ZST_BASE_URL.toHttpUrlOrNull()?.host,
-    ) { "Invalid ZST_BASE_URL" }
+        BuildConfig.API_BASE_URL.toHttpUrlOrNull()?.host,
+    ) { "Invalid API_BASE_URL" }
 
     @Provides
     @Singleton
@@ -54,8 +54,10 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(
         authInterceptor: AuthInterceptor,
+        territoryInterceptor: TerritoryInterceptor,
         loggingInterceptor: HttpLoggingInterceptor,
     ): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(territoryInterceptor)
         .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -71,7 +73,7 @@ object NetworkModule {
         json: Json,
         client: OkHttpClient,
     ): Retrofit = Retrofit.Builder()
-        .baseUrl(BuildConfig.ZST_BASE_URL)
+        .baseUrl(BuildConfig.API_BASE_URL)
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()

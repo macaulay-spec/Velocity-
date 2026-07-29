@@ -20,6 +20,17 @@ val developmentApiKey = providers.gradleProperty("ZST_API_KEY")
     .orElse(localSecrets.getProperty("ZST_API_KEY", ""))
     .get()
 
+val productionGatewayUrl = providers.gradleProperty("VELOCITY_API_BASE_URL")
+    .orElse(providers.environmentVariable("VELOCITY_API_BASE_URL"))
+    .orElse(localSecrets.getProperty("VELOCITY_API_BASE_URL", "https://velocity.invalid/"))
+    .get()
+    .trim()
+    .let { value -> if (value.endsWith('/')) value else "$value/" }
+
+check(productionGatewayUrl.startsWith("https://")) {
+    "VELOCITY_API_BASE_URL must use HTTPS."
+}
+
 fun String.asBuildConfigString(): String =
     "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
@@ -30,15 +41,20 @@ android {
     defaultConfig {
         minSdk = 26
         consumerProguardFiles("consumer-rules.pro")
-        buildConfigField("String", "ZST_BASE_URL", "https://api.zstlab.cyou/".asBuildConfigString())
     }
 
     buildTypes {
         debug {
+            buildConfigField(
+                "String",
+                "API_BASE_URL",
+                "https://api.zstlab.cyou/".asBuildConfigString(),
+            )
             buildConfigField("String", "ZST_API_KEY", developmentApiKey.asBuildConfigString())
         }
         release {
-            // A release APK must never contain the upstream master credential.
+            // Production talks only to the VELOCITY gateway. The upstream key stays server-side.
+            buildConfigField("String", "API_BASE_URL", productionGatewayUrl.asBuildConfigString())
             buildConfigField("String", "ZST_API_KEY", "".asBuildConfigString())
         }
     }

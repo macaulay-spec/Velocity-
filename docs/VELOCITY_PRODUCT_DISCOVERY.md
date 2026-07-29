@@ -143,10 +143,11 @@ The visual artifact is stored at `design/velocity-app-blueprint.png`.
 - [x] Resolve the discovery-to-resolver ID gap through `/api/search`.
 - [ ] Confirm API rate limits, uptime expectations, cache rules, and commercial terms.
 - [ ] Verify content distribution and artwork rights by territory.
-- [ ] Decide whether a backend-for-frontend is in scope (strong recommendation: yes).
+- [x] Implement an allowlisted backend-for-frontend (`backend/`).
+- [ ] Deploy the gateway and configure its HTTPS production origin and rotated secret.
 - [ ] Confirm minimum Android SDK, target devices, phone/tablet/TV scope, and DRM requirements.
 - [ ] Define measurable startup, scroll-jank, resolver-latency, and playback-start SLOs.
 
 ## Recommended next step
 
-Run the complete Gradle suite and device build on a workstation with JDK 17 and Android SDK 35, then profile cold start, scroll frame time, database initialization, resolver latency, and playback start on representative low-, mid-, and high-tier Android hardware. Before public distribution, replace the development key with the backend-for-frontend, verify territorial media rights, generate measured Baseline Profiles, complete accessibility testing, and select a licensed encrypted offline-media strategy.
+Run the complete Gradle suite and device build on a workstation with JDK 17 and Android SDK 35, then profile cold start, scroll frame time, database initialization, resolver latency, and playback start on representative low-, mid-, and high-tier Android hardware. Before public distribution, deploy the included gateway with a rotated server-only key, verify territorial media rights, generate measured Baseline Profiles, complete accessibility testing, and implement the licensed encrypted offline-media design described in the production runbook.

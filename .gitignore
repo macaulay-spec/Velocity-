@@ -13,6 +13,7 @@ captures/
 .DS_Store
 
 # Signing and credentials
+.env
 *.jks
 *.keystore
 *.p12

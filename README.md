@@ -6,14 +6,17 @@ A Kotlin-first Android streaming client built with Jetpack Compose and the **Obs
 
 ## Current implementation
 
-VELOCITY now includes a connected, offline-first application shell across four Clean Architecture modules:
+VELOCITY now includes a connected, offline-first Android application and a server-side production gateway:
 
 ```text
 :app
   ├── :core:domain   Models, errors, and repository contracts
   ├── :core:data     Encrypted Room, Paging, cache policy, and orchestration
   └── :core:network  Retrofit DTOs, authentication, and API contracts
+backend/             Allowlisted Node 22 backend-for-frontend
 ```
+
+The gateway is dependency-free, containerized, tested, rate-limited, territory-aware, response-size-limited, and designed not to log queries, credentials, resolver responses, or signed media URLs.
 
 ### Discovery and API routing
 
@@ -87,7 +90,19 @@ VELOCITY now includes a connected, offline-first application shell across four C
    ./gradlew :app:assembleDebug
    ```
 
-The development key is injected into the debug `BuildConfig` and added only to requests for `api.zstlab.cyou`. It is redacted from OkHttp logs and never forwarded to CDN hosts. Release builds deliberately contain an empty upstream key; production must use a backend-for-frontend with short-lived client authorization.
+The development key is injected into the debug `BuildConfig` and added only to requests for `api.zstlab.cyou`. It is redacted from OkHttp logs and never forwarded to CDN hosts.
+
+### Production gateway
+
+```bash
+cd backend
+cp .env.example .env
+# Configure a rotated server-only key and verified rights policy.
+npm test
+npm start
+```
+
+Release builds contain no upstream key and use `VELOCITY_API_BASE_URL` as their HTTPS gateway. See [the gateway guide](backend/README.md) and [production runbook](docs/PRODUCTION_RUNBOOK.md).
 
 ## Correct playback path
 
@@ -107,11 +122,16 @@ The repository never autoplays an arbitrary first search result. Automated flows
 ## Product artifacts
 
 - [Product discovery and live API findings](docs/VELOCITY_PRODUCT_DISCOVERY.md)
+- [Production and release runbook](docs/PRODUCTION_RUNBOOK.md)
+- [Gateway operations guide](backend/README.md)
 - [Obsidian Glass app blueprint](design/velocity-app-blueprint.png)
 
-## Production gates still requiring external decisions
+## External operator gates
 
-- Replace the development upstream credential with a backend proxy.
-- Confirm content, artwork, subtitle, and territory distribution rights.
-- Add a licensed offline-media storage strategy before enabling real file downloads; the current Library models download state but does not write unencrypted media files.
-- Run device profiling, Baseline Profile generation, accessibility review, and Play Integrity integration on supported hardware.
+The repository now contains the production gateway, release signing configuration, smoke tests, and release scripts. The following actions require provider accounts, legal authority, deployment infrastructure, or physical Android hardware and therefore cannot be performed by source code alone:
+
+- Revoke the key previously exposed in chat and store a rotated key in the deployed gateway secret manager.
+- Deploy the gateway to an HTTPS origin and set `VELOCITY_API_BASE_URL` for release builds.
+- Confirm content, artwork, subtitle, offline, and territory distribution rights before setting `CONTENT_RIGHTS_CONFIRMED=true`.
+- Enable actual media-file downloads only after offline rights are confirmed and the encrypted seekable-cache design in the runbook is implemented and device-tested.
+- Run hardware performance, accessibility, Play Integrity, signing, store-policy, and Baseline Profile validation.
